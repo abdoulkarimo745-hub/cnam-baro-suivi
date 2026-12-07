@@ -216,9 +216,9 @@
   <div class="step"><b>6. Vos saisies sont enregistrées automatiquement sur ce téléphone</b>, sans connexion internet. Évitez le mode « navigation privée », qui efface tout à la fermeture. Si possible, ajoutez cette page à l'écran d'accueil de votre téléphone (menu du navigateur) pour la retrouver facilement.</div>
   <div class="step"><b>7. Onglet Récapitulatif</b> : regroupe toutes vos fiches par résultat, pour une vue d'ensemble.</div>
   <div class="step"><b>8. Onglet Compte rendu</b> : choisissez la période (aujourd'hui ou cumul) et, si besoin, le numéro WhatsApp du superviseur. Deux actions seulement :<br>
-  &nbsp;&nbsp;• <b>« Générer le compte rendu »</b> prépare à la fois le texte et le fichier (mêmes colonnes que le fichier maître — ID_ENQ, résultat, date, observations, etc. — seules les fiches déjà traitées y figurent).<br>
+  &nbsp;&nbsp;• <b>« Générer le compte rendu »</b> prépare à la fois le texte et le fichier.<br>
   &nbsp;&nbsp;• <b>« Envoyer sur WhatsApp »</b> vous demande ensuite quoi envoyer : le texte et le fichier, le texte seulement, ou le fichier seulement.<br>
-  Le fichier s'envoie directement : une fenêtre de partage s'ouvre, vous touchez WhatsApp, et le fichier est déjà joint, prêt à envoyer — pas de téléchargement séparé ni de pièce jointe à ajouter vous-même. Ce fichier s'ouvre normalement dans Excel si votre superviseur veut le consulter sur ordinateur.</div>
+  Le fichier s'envoie directement : une fenêtre de partage s'ouvre, vous touchez WhatsApp, et le fichier est déjà joint, prêt à envoyer.</div>
   <div class="step"><b>9. Installation sur votre téléphone (à faire une seule fois).</b><br>
 &nbsp;&nbsp;• <b>Android (Chrome)</b> : ouvrez le lien qui vous a été transmis, touchez le menu ⋮ en haut à droite, puis « Installer l'application » (ou « Ajouter à l'écran d'accueil »). Une icône à votre nom apparaît sur l'écran d'accueil.<br>
 &nbsp;&nbsp;• <b>iPhone (Safari)</b> : ouvrez le lien, touchez l'icône de partage, puis « Sur l'écran d'accueil ».<br>
@@ -229,6 +229,16 @@ Ouvrez ensuite l'application depuis cette icône, directement — plus besoin de
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- Modale première ouverture : inviter à lire le mode d'emploi -->
+<div class="modal-overlay" id="modalBienvenue">
+  <div class="modal">
+    <h2>Bienvenue, Ouattara</h2>
+    <p>Avant de commencer la saisie, merci de lire l'onglet <b>Mode d'emploi</b> : il explique en quelques points comment avancer dans les fiches et envoyer votre compte rendu.</p>
+    <button class="btn" id="btnLireAide" style="width:100%;margin-bottom:8px;">Lire le mode d'emploi</button>
+    <button class="btn sec" id="btnBienvenueOk" style="width:100%;">J'ai compris — commencer la saisie</button>
+  </div>
+</div>
 
 <!-- Modale changement de version -->
 <div class="modal-overlay" id="modalVersion">
@@ -764,12 +774,26 @@ function goTab(name){
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click', ()=>goTab(b.dataset.tab)));
 
+/* ---------- première ouverture : inviter à lire le mode d'emploi ---------- */
+const WELCOME_KEY = "cnam_suivi_bienvenue_vue::" + CONFIG.agentCode;
+function maybeShowWelcome(){
+  if(localStorage.getItem(WELCOME_KEY)) return;
+  document.getElementById('modalBienvenue').classList.add('open');
+}
+function dismissWelcome(){
+  localStorage.setItem(WELCOME_KEY, '1');
+  document.getElementById('modalBienvenue').classList.remove('open');
+}
+document.getElementById('btnLireAide').onclick = ()=>{ dismissWelcome(); goTab('aide'); };
+document.getElementById('btnBienvenueOk').onclick = dismissWelcome;
+
 /* ---------- démarrage ---------- */
 initState();
 loadState();
 const blocked = checkVersion();
 renderAll();
 if(!blocked) saveState(true);
+if(!blocked) maybeShowWelcome();
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', function(){
