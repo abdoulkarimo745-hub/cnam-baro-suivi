@@ -201,7 +201,7 @@
       <button class="btn" id="bGen">Générer le compte rendu</button>
       <button class="btn wa" id="bWa">Envoyer sur WhatsApp</button>
     </div>
-    <p class="hint">Le compte rendu ne reprend que les fiches déjà traitées (un résultat saisi), pas celles encore sans retour. « Générer » prépare le texte et le fichier (mêmes colonnes que le fichier maître, ouvrable dans Excel) ; « Envoyer sur WhatsApp » propose ensuite d'envoyer le texte, le fichier, ou les deux.</p>
+    <p class="hint">Le compte rendu ne reprend que les fiches déjà traitées (un résultat saisi), pas celles encore sans retour. « Générer » prépare le texte et le fichier ; « Envoyer sur WhatsApp » propose ensuite d'envoyer le texte, le fichier, ou les deux.</p>
     <textarea id="rtext" spellcheck="false" placeholder="Touchez « Générer le compte rendu » : le texte apparaît ici et peut être modifié avant l'envoi."></textarea>
   </div>
 </section>
@@ -639,8 +639,13 @@ function copyText(t){
 function waNumber(v){ let d=(v||'').replace(/\D/g,''); if(!d) return ''; if(d.indexOf('00')===0) d=d.slice(2); if(d.length===10) d='225'+d; return d; }
 function openWa(){
   const t = currentReportText(); const num = waNumber(document.getElementById('waNum').value);
-  let url = 'https://wa.me/'+num+'?text='+encodeURIComponent(t);
-  if(url.length>7500){ copyText(t).then(()=>toast('Texte long : copié. Collez-le dans WhatsApp.')).catch(()=>{}); url='https://wa.me/'+num; }
+  // Avec un numéro : wa.me/<numéro> ouvre directement cette conversation dans
+  // l'app. Sans numéro (champ facultatif laissé vide) : wa.me seul n'ouvre
+  // pas l'app correctement — api.whatsapp.com/send ouvre bien WhatsApp et
+  // laisse l'enquêteur choisir le contact, texte déjà prérempli.
+  const base = num ? ('https://wa.me/'+num) : 'https://api.whatsapp.com/send';
+  let url = base+'?text='+encodeURIComponent(t);
+  if(url.length>7500){ copyText(t).then(()=>toast('Texte long : copié. Collez-le dans WhatsApp.')).catch(()=>{}); url=base; }
   const w = window.open(url,'_blank'); if(!w) location.href = url;
 }
 
@@ -714,7 +719,7 @@ async function sendChosen(withText, withFile){
     if(withText){ openWa(); }
     else{
       const num = waNumber(document.getElementById('waNum').value);
-      const url = 'https://wa.me/'+num;
+      const url = num ? ('https://wa.me/'+num) : 'https://api.whatsapp.com/send';
       const w = window.open(url,'_blank'); if(!w) location.href = url;
     }
     return;
