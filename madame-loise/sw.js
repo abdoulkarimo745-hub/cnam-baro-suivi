@@ -1,4 +1,4 @@
-const CACHE = "suivi-A2-V1";
+const CACHE = "suivi-A2-V2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "../icons/icon-192.png", "../icons/icon-512.png"];
 
 self.addEventListener('install', (e) => {
