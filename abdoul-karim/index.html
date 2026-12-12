@@ -419,10 +419,14 @@ function subFormHtml(groupe, key, sub, info){
     if(d.length>=8) return `<a class="tel" href="tel:${d.length===10?'+225'+d:'+'+d}">Appeler ${p}</a>`;
     return `<span class="lbl">${p} (à vérifier)</span>`;
   }).join(' ');
+  const niv = niveauPrefix(groupe).trim();
+  const codeLine = info.codeStructure
+    ? ('<br><span class="lbl">'+(niv?(niv+' · '):'')+'<span class="copyable" data-copy="'+escAttr(info.codeStructure)+'" data-copy-msg="Code copié">Code : '+info.codeStructure+'</span></span>')
+    : '';
   return `
   <div class="sub-open" data-groupe="${groupe}" data-key="${key}">
     <div class="sub-title">${SUBLABEL[key]} · ${info.id}</div>
-    <div class="sub-info"><b${info.structure?(' class="copyable" data-copy="'+escAttr(info.structure)+'" data-copy-msg="Nom de la structure copié"'):''}>${info.structure||'Structure non renseignée'}</b>${info.commune?('<br><span class="lbl">Commune : '+info.commune+'</span>'):''}<br>${telLinks || '<span class="lbl">Aucun numéro</span>'}</div>
+    <div class="sub-info"><b${info.structure?(' class="copyable" data-copy="'+escAttr(info.structure)+'" data-copy-msg="Nom de la structure copié"'):''}>${info.structure||'Structure non renseignée'}</b>${codeLine}${info.commune?('<br><span class="lbl">Commune : '+info.commune+'</span>'):''}<br>${telLinks || '<span class="lbl">Aucun numéro</span>'}</div>
     <div class="field-row">
       <div class="field">
         <label>Résultat de l'appel</label>
@@ -552,7 +556,6 @@ function renderList(){
     const st = overallStatus(t), meta = STATUS_META[st.code];
     const keys = reachedKeys(t);
     const infos = {P:t.principal, R1:t.remplacant1, R2:t.remplacant2};
-    const niv = niveauPrefix(t.groupe).trim();
     let body = '';
     keys.forEach(k=>{
       const sub = s[k];
@@ -567,7 +570,7 @@ function renderList(){
     <div class="card" data-groupe="${t.groupe}">
       <div class="card-head">
         <span class="badge" style="background:${meta.color}"></span>
-        <span class="grp">${niv?(niv+' · '):''}<span class="copyable" data-copy="${escAttr(t.groupe)}" data-copy-msg="Code copié">Code : ${t.groupe}</span></span>
+        <span class="grp">${t.groupe}</span>
         <span class="statuslabel" style="color:${meta.color};background:${meta.bg}">${meta.label}</span>
       </div>
       ${body}
