@@ -552,6 +552,7 @@ function renderList(){
     const st = overallStatus(t), meta = STATUS_META[st.code];
     const keys = reachedKeys(t);
     const infos = {P:t.principal, R1:t.remplacant1, R2:t.remplacant2};
+    const niv = niveauPrefix(t.groupe).trim();
     let body = '';
     keys.forEach(k=>{
       const sub = s[k];
@@ -566,7 +567,7 @@ function renderList(){
     <div class="card" data-groupe="${t.groupe}">
       <div class="card-head">
         <span class="badge" style="background:${meta.color}"></span>
-        <span class="grp copyable" data-copy="${escAttr(t.groupe)}" data-copy-msg="Code copié">${niveauPrefix(t.groupe)}${t.groupe}</span>
+        <span class="grp">${niv?(niv+' · '):''}<span class="copyable" data-copy="${escAttr(t.groupe)}" data-copy-msg="Code copié">Code : ${t.groupe}</span></span>
         <span class="statuslabel" style="color:${meta.color};background:${meta.bg}">${meta.label}</span>
       </div>
       ${body}
