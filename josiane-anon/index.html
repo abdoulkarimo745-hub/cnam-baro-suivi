@@ -71,6 +71,8 @@
   .sub-info{font-size:14px;color:#333;margin:2px 0 10px;line-height:1.5;}
   .sub-info .lbl{color:var(--mute);}
   .sub-info a.tel{color:var(--green-dk);font-weight:700;text-decoration:none;border:1px solid #BFD8C9;background:#F1F8F3;border-radius:99px;padding:3px 10px;white-space:nowrap;display:inline-block;margin-top:4px;}
+  .copyable{cursor:pointer;border-bottom:1.5px dashed currentColor;text-underline-offset:2px;}
+  .copyable:active{opacity:.6;}
   .field-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:9px;}
   .field{flex:1;min-width:150px;}
   .field label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px;font-weight:600;}
@@ -175,7 +177,7 @@
     <div class="prog"><span>Traitées : <b id="pDone">0</b> / <b id="pTot">0</b></span><div class="track"><div class="fill" id="pFill"></div></div></div>
     <div class="chips" id="chips" role="group" aria-label="Filtrer"></div>
   </div>
-  <input type="search" id="searchBox" placeholder="Rechercher un nom, une structure ou un numéro…">
+  <input type="search" id="searchBox" placeholder="Rechercher un nom, une structure, une commune ou un numéro…">
   <p class="hint">Remplissez d'abord le <b>Principal</b>. Si l'appel n'aboutit pas (refus, numéro erroné, injoignable, hors cible, abandon), le <b>Remplaçant 1</b> apparaît automatiquement ci-dessous, puis le <b>Remplaçant 2</b> si besoin.</p>
   <p class="hint">Le statut <b>« En cours »</b> d'un groupe d'agent signifie seulement que les trois (Principal, Remplaçant 1, Remplaçant 2) n'ont pas encore tous été traités. Dès que l'un des trois aboutit en <b>« Réalisée »</b>, le groupe d'agent passe directement au statut « Réalisée », même si les autres n'ont pas été contactés, car l'enquête est alors faite pour ce groupe d'agent.</p>
   <div id="list"></div>
@@ -266,7 +268,7 @@ Ouvrez ensuite l'application depuis cette icône, directement, plus besoin de re
 
 <script>
 const CONFIG = {"agentNom": "Josiane ANON", "agentCode": "A1", "zone": "Abidjan 1 — Enquête pilote", "version": "V1", "etude": "Baromètre de satisfaction des usagers de la CMU · CNAM", "cabinet": "Ylancia Conseil SAS"};
-const DATA = [{"groupe": "AB1-N1-001", "principal": {"id": "AB1-N1-001-P", "statut": "Principal", "tel": "0758636274", "structure": "CENTRE DE SANTE URBAIN DE TOUPAH"}, "remplacant1": {"id": "AB1-N1-001-R1", "statut": "Remplaçant 1", "tel": "0759944961", "structure": "CENTRE ANTI-TUBERCULEUX ADJAME"}, "remplacant2": {"id": "AB1-N1-001-R2", "statut": "Remplaçant 2", "tel": "0707078969", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE DE WILLIAMSVILLE"}}, {"groupe": "AB1-N1-002", "principal": {"id": "AB1-N1-002-P", "statut": "Principal", "tel": "0749500379", "structure": "FORMATION SANITAIRE URBAINE A BASE  DE WILLIAMSVILLE"}, "remplacant1": {"id": "AB1-N1-002-R1", "statut": "Remplaçant 1", "tel": "0555050986", "structure": "FORMATION SANITAIRE URBAINE A BASE COMMUNAUTAIRE YOPOUGON NIANGON SUD"}, "remplacant2": {"id": "AB1-N1-002-R2", "statut": "Remplaçant 2", "tel": "0504326296", "structure": "FORMATION SANITAIRE URBANE A BASE COMMUNAUTAIRE YOPOUGON TOIT ROUGE"}}, {"groupe": "AB1-N1-003", "principal": {"id": "AB1-N1-003-P", "statut": "Principal", "tel": "0779330663", "structure": "CENTRE MEDICAL  DES ARMEES DE LA BASE NAVALE D'ABIDJAN"}, "remplacant1": {"id": "AB1-N1-003-R1", "statut": "Remplaçant 1", "tel": "0707290819", "structure": "FORMATION SANITAIRE URBAINE A BASE COMMUNAUTAIRE DE YOPOUGON OUASSAKARA"}, "remplacant2": {"id": "AB1-N1-003-R2", "statut": "Remplaçant 2", "tel": "0708495229", "structure": "CENTRE DE SANTE URBAIN EDMOND BASQUE DU PLATEAU"}}, {"groupe": "AB1-N1-004", "principal": {"id": "AB1-N1-004-P", "statut": "Principal", "tel": "0749185215", "structure": "CENTRE PRINCIPAL DE SANTE  DE LA GENDARMERIE NATIONALE D' AGBAN"}, "remplacant1": {"id": "AB1-N1-004-R1", "statut": "Remplaçant 1", "tel": "0141624095", "structure": "CENTRE MEDICAL DES ARMEES GSPM DE L'INDENIE"}, "remplacant2": {"id": "AB1-N1-004-R2", "statut": "Remplaçant 2", "tel": "0709518221", "structure": "CENTRE DE SANTE DES ARMEES DE LA GARDE REPUBLICAINE DU PLATEAU"}}, {"groupe": "AB1-N1-005", "principal": {"id": "AB1-N1-005-P", "statut": "Principal", "tel": "0505047532", "structure": "CENTRE DE SANTE DES ARMEES BATAILLON DE COMMANDEMENT ET DE SOUTIEN DU PLATEAU (CS CAMP GALLIENI )"}, "remplacant1": {"id": "AB1-N1-005-R1", "statut": "Remplaçant 1", "tel": "0101353897", "structure": "CENTRE DE SANTE DES ARMEES GMMG DU PLATEAU"}, "remplacant2": {"id": "AB1-N1-005-R2", "statut": "Remplaçant 2", "tel": "0505820567", "structure": "CENTRE DE SANTE DES ARMEES GMMG DU PLATEAU"}}, {"groupe": "AB1-N1-006", "principal": {"id": "AB1-N1-006-P", "statut": "Principal", "tel": "0101203105", "structure": "CENTRE DE SANTE DES ARMEES DU COMMANDEMENT SUPERIEUR DE LA GENDARMERIE NATIONALE"}, "remplacant1": {"id": "AB1-N1-006-R1", "statut": "Remplaçant 1", "tel": "0788830486", "structure": "CENTRE DE SANTE URBAIN ANONKOUA III (ASAPSU)"}, "remplacant2": {"id": "AB1-N1-006-R2", "statut": "Remplaçant 2", "tel": "0101015622", "structure": "CENTRE DE SANTE URBAIN ANONKOUA III (ASAPSU)"}}, {"groupe": "AB1-N1-007", "principal": {"id": "AB1-N1-007-P", "statut": "Principal", "tel": "0706426071", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE DE ABOBO ASSOMIN PK18"}, "remplacant1": {"id": "AB1-N1-007-R1", "statut": "Remplaçant 1", "tel": "0707890931", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE DE ABOBO ASSOMIN PK18"}, "remplacant2": {"id": "AB1-N1-007-R2", "statut": "Remplaçant 2", "tel": "0546325355", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE DE ABOBO ASSOMIN PK18"}}, {"groupe": "AB1-N1-008", "principal": {"id": "AB1-N1-008-P", "statut": "Principal", "tel": "0141227200", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR"}, "remplacant1": {"id": "AB1-N1-008-R1", "statut": "Remplaçant 1", "tel": "0708737318", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE DE ABOBO ASSOMIN PK18"}, "remplacant2": {"id": "AB1-N1-008-R2", "statut": "Remplaçant 2", "tel": "0545959809", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE DE ABOBO ASSOMIN PK18"}}, {"groupe": "AB1-N1-009", "principal": {"id": "AB1-N1-009-P", "statut": "Principal", "tel": "0707834664", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR"}, "remplacant1": {"id": "AB1-N1-009-R1", "statut": "Remplaçant 1", "tel": "0707937616", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR"}, "remplacant2": {"id": "AB1-N1-009-R2", "statut": "Remplaçant 2", "tel": "0747088053", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR"}}, {"groupe": "AB1-N1-010", "principal": {"id": "AB1-N1-010-P", "statut": "Principal", "tel": "0707776514", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR"}, "remplacant1": {"id": "AB1-N1-010-R1", "statut": "Remplaçant 1", "tel": "0505742871", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR"}, "remplacant2": {"id": "AB1-N1-010-R2", "statut": "Remplaçant 2", "tel": "0150229362", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR"}}];
+const DATA = [{"groupe": "AB1-N1-001", "principal": {"id": "AB1-N1-001-P", "statut": "Principal", "tel": "0758636274", "structure": "CENTRE DE SANTE URBAIN DE TOUPAH", "commune": "ABOBO"}, "remplacant1": {"id": "AB1-N1-001-R1", "statut": "Remplaçant 1", "tel": "0759944961", "structure": "CENTRE ANTI-TUBERCULEUX ADJAME", "commune": "ABOBO"}, "remplacant2": {"id": "AB1-N1-001-R2", "statut": "Remplaçant 2", "tel": "0707078969", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE DE WILLIAMSVILLE", "commune": "ABOBO"}}, {"groupe": "AB1-N1-002", "principal": {"id": "AB1-N1-002-P", "statut": "Principal", "tel": "0749500379", "structure": "FORMATION SANITAIRE URBAINE A BASE  DE WILLIAMSVILLE", "commune": "ABOBO"}, "remplacant1": {"id": "AB1-N1-002-R1", "statut": "Remplaçant 1", "tel": "0555050986", "structure": "FORMATION SANITAIRE URBAINE A BASE COMMUNAUTAIRE YOPOUGON NIANGON SUD", "commune": "ABOBO"}, "remplacant2": {"id": "AB1-N1-002-R2", "statut": "Remplaçant 2", "tel": "0504326296", "structure": "FORMATION SANITAIRE URBANE A BASE COMMUNAUTAIRE YOPOUGON TOIT ROUGE", "commune": "ABOBO"}}, {"groupe": "AB1-N1-003", "principal": {"id": "AB1-N1-003-P", "statut": "Principal", "tel": "0779330663", "structure": "CENTRE MEDICAL  DES ARMEES DE LA BASE NAVALE D'ABIDJAN", "commune": "ABOBO"}, "remplacant1": {"id": "AB1-N1-003-R1", "statut": "Remplaçant 1", "tel": "0707290819", "structure": "FORMATION SANITAIRE URBAINE A BASE COMMUNAUTAIRE DE YOPOUGON OUASSAKARA", "commune": "ABOBO"}, "remplacant2": {"id": "AB1-N1-003-R2", "statut": "Remplaçant 2", "tel": "0708495229", "structure": "CENTRE DE SANTE URBAIN EDMOND BASQUE DU PLATEAU", "commune": "ABOBO"}}, {"groupe": "AB1-N1-004", "principal": {"id": "AB1-N1-004-P", "statut": "Principal", "tel": "0749185215", "structure": "CENTRE PRINCIPAL DE SANTE  DE LA GENDARMERIE NATIONALE D' AGBAN", "commune": "ABOBO"}, "remplacant1": {"id": "AB1-N1-004-R1", "statut": "Remplaçant 1", "tel": "0141624095", "structure": "CENTRE MEDICAL DES ARMEES GSPM DE L'INDENIE", "commune": "ABOBO"}, "remplacant2": {"id": "AB1-N1-004-R2", "statut": "Remplaçant 2", "tel": "0709518221", "structure": "CENTRE DE SANTE DES ARMEES DE LA GARDE REPUBLICAINE DU PLATEAU", "commune": "ABOBO"}}, {"groupe": "AB1-N1-005", "principal": {"id": "AB1-N1-005-P", "statut": "Principal", "tel": "0505047532", "structure": "CENTRE DE SANTE DES ARMEES BATAILLON DE COMMANDEMENT ET DE SOUTIEN DU PLATEAU (CS CAMP GALLIENI )", "commune": "ABOBO"}, "remplacant1": {"id": "AB1-N1-005-R1", "statut": "Remplaçant 1", "tel": "0101353897", "structure": "CENTRE DE SANTE DES ARMEES GMMG DU PLATEAU", "commune": "ABOBO"}, "remplacant2": {"id": "AB1-N1-005-R2", "statut": "Remplaçant 2", "tel": "0505820567", "structure": "CENTRE DE SANTE DES ARMEES GMMG DU PLATEAU", "commune": "ABOBO"}}, {"groupe": "AB1-N1-006", "principal": {"id": "AB1-N1-006-P", "statut": "Principal", "tel": "0101203105", "structure": "CENTRE DE SANTE DES ARMEES DU COMMANDEMENT SUPERIEUR DE LA GENDARMERIE NATIONALE", "commune": "ABOBO"}, "remplacant1": {"id": "AB1-N1-006-R1", "statut": "Remplaçant 1", "tel": "0788830486", "structure": "CENTRE DE SANTE URBAIN ANONKOUA III (ASAPSU)", "commune": "ABOBO"}, "remplacant2": {"id": "AB1-N1-006-R2", "statut": "Remplaçant 2", "tel": "0101015622", "structure": "CENTRE DE SANTE URBAIN ANONKOUA III (ASAPSU)", "commune": "ABOBO"}}, {"groupe": "AB1-N1-007", "principal": {"id": "AB1-N1-007-P", "statut": "Principal", "tel": "0706426071", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE DE ABOBO ASSOMIN PK18", "commune": "ABOBO"}, "remplacant1": {"id": "AB1-N1-007-R1", "statut": "Remplaçant 1", "tel": "0707890931", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE DE ABOBO ASSOMIN PK18", "commune": "ABOBO"}, "remplacant2": {"id": "AB1-N1-007-R2", "statut": "Remplaçant 2", "tel": "0546325355", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE DE ABOBO ASSOMIN PK18", "commune": "ABOBO"}}, {"groupe": "AB1-N1-008", "principal": {"id": "AB1-N1-008-P", "statut": "Principal", "tel": "0141227200", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR", "commune": "ABOBO"}, "remplacant1": {"id": "AB1-N1-008-R1", "statut": "Remplaçant 1", "tel": "0708737318", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE DE ABOBO ASSOMIN PK18", "commune": "ABOBO"}, "remplacant2": {"id": "AB1-N1-008-R2", "statut": "Remplaçant 2", "tel": "0545959809", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE DE ABOBO ASSOMIN PK18", "commune": "ABOBO"}}, {"groupe": "AB1-N1-009", "principal": {"id": "AB1-N1-009-P", "statut": "Principal", "tel": "0707834664", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR", "commune": "ABOBO"}, "remplacant1": {"id": "AB1-N1-009-R1", "statut": "Remplaçant 1", "tel": "0707937616", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR", "commune": "ABOBO"}, "remplacant2": {"id": "AB1-N1-009-R2", "statut": "Remplaçant 2", "tel": "0747088053", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR", "commune": "ABOBO"}}, {"groupe": "AB1-N1-010", "principal": {"id": "AB1-N1-010-P", "statut": "Principal", "tel": "0707776514", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR", "commune": "ABOBO"}, "remplacant1": {"id": "AB1-N1-010-R1", "statut": "Remplaçant 1", "tel": "0505742871", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR", "commune": "ABOBO"}, "remplacant2": {"id": "AB1-N1-010-R2", "statut": "Remplaçant 2", "tel": "0150229362", "structure": "CENTRE DE SANTE URBAIN A BASE COMMUNAUTAIRE ABOBO AGOUETO PK18 CARREFOUR", "commune": "ABOBO"}}];
 
 // Les 7 résultats possibles ; "Rappel prévu" seul n'est pas définitif (la fiche reste ouverte).
 const ST = [
@@ -383,6 +385,32 @@ function closeAllPops(){ document.querySelectorAll('.weekpop').forEach(p=>p.clas
 
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200); }
 
+/* ---------- niveau (déduit du code, ex. "...-N1-..." -> "Niveau 1 ") et copie rapide ---------- */
+function niveauPrefix(code){
+  const m = String(code||'').match(/-N(\d+)(?:-|$)/);
+  return m ? ('Niveau '+m[1]+' ') : '';
+}
+function escAttr(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;'); }
+function copyPlain(t){
+  if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+  return new Promise((res,rej)=>{
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=t; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.left='-9999px';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      ok?res():rej();
+    }catch(e){rej(e);}
+  });
+}
+document.addEventListener('click', (e)=>{
+  const el = e.target.closest('.copyable');
+  if(!el || !el.dataset.copy) return;
+  const msg = el.dataset.copyMsg || 'Copié dans le presse-papier';
+  copyPlain(el.dataset.copy).then(()=>toast(msg)).catch(()=>toast("Impossible de copier automatiquement"));
+});
+
 /* ---------- rendu d'une fiche (une par triplet) ---------- */
 function subFormHtml(groupe, key, sub, info){
   const options = RESULT_OPTIONS.map(o=>`<option value="${o}" ${sub.resultat===o?'selected':''}>${o||'Sélectionner'}</option>`).join('');
@@ -394,7 +422,7 @@ function subFormHtml(groupe, key, sub, info){
   return `
   <div class="sub-open" data-groupe="${groupe}" data-key="${key}">
     <div class="sub-title">${SUBLABEL[key]} · ${info.id}</div>
-    <div class="sub-info"><b>${info.structure||'Structure non renseignée'}</b><br>${telLinks || '<span class="lbl">Aucun numéro</span>'}</div>
+    <div class="sub-info"><b${info.structure?(' class="copyable" data-copy="'+escAttr(info.structure)+'" data-copy-msg="Nom de la structure copié"'):''}>${info.structure||'Structure non renseignée'}</b>${info.commune?('<br><span class="lbl">Commune : '+info.commune+'</span>'):''}<br>${telLinks || '<span class="lbl">Aucun numéro</span>'}</div>
     <div class="field-row">
       <div class="field">
         <label>Résultat de l'appel</label>
@@ -440,9 +468,9 @@ function subDoneHtml(groupe, key, sub, info){
 function matchesSearch(t, q){
   if(!q) return true;
   q = q.toLowerCase();
-  const hay = [t.groupe, t.principal.id, t.principal.tel, t.principal.structure,
-    t.remplacant1.id, t.remplacant1.tel, t.remplacant1.structure,
-    t.remplacant2.id, t.remplacant2.tel, t.remplacant2.structure].join(' ').toLowerCase();
+  const hay = [t.groupe, t.principal.id, t.principal.tel, t.principal.structure, t.principal.commune,
+    t.remplacant1.id, t.remplacant1.tel, t.remplacant1.structure, t.remplacant1.commune,
+    t.remplacant2.id, t.remplacant2.tel, t.remplacant2.structure, t.remplacant2.commune].join(' ').toLowerCase();
   return hay.includes(q);
 }
 
@@ -538,7 +566,7 @@ function renderList(){
     <div class="card" data-groupe="${t.groupe}">
       <div class="card-head">
         <span class="badge" style="background:${meta.color}"></span>
-        <span class="grp">${t.groupe}</span>
+        <span class="grp copyable" data-copy="${escAttr(t.groupe)}" data-copy-msg="Code copié">${niveauPrefix(t.groupe)}${t.groupe}</span>
         <span class="statuslabel" style="color:${meta.color};background:${meta.bg}">${meta.label}</span>
       </div>
       ${body}
