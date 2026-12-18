@@ -1138,6 +1138,19 @@ document.getElementById('btnBienvenueOk').onclick = dismissWelcome;
 wireTransfertUi();   // charge receivedGroups AVANT initState() pour que leurs clés existent dans state{}
 initState();
 loadState();
+
+const RECOVERY_SEED_20261218 = {"LME-N1-019": {"P": {"resultat": "Injoignable (3 tentatives)", "tentatives": 1, "date": "2026-12-17", "observations": ""}, "R1": {"resultat": "Refus", "tentatives": 6, "date": "2026-12-17", "observations": "Cette personne n'a pas répondu"}}, "LME-N2-016": {"P": {"resultat": "Réalisée", "tentatives": 2, "date": "2026-12-17", "observations": "A coopéré, mais trouve que la durée de l'interview est trop"}}, "GBK-N1-020": {"P": {"resultat": "Refus", "tentatives": 6, "date": "2026-12-17", "observations": "Refus de repondre"}}, "GBK-N1-060": {"P": {"resultat": "Réalisée", "tentatives": 1, "date": "2026-12-17", "observations": "Le temps de l'interview est trop"}}, "GBK-N2-004": {"P": {"resultat": "Réalisée", "tentatives": 2, "date": "2026-12-17", "observations": "Un peu retissante au debut"}}, "GBK-N3-017": {"P": {"resultat": "Refus", "tentatives": 7, "date": "2026-12-17", "observations": "Le numéro etais toujours en ligne"}}, "BEL-N1-038": {"P": {"resultat": "Refus", "tentatives": 5, "date": "2026-12-17", "observations": "Refus de prendre l'appel apres la 2eme tentative"}}, "BEL-N2-008": {"P": {"resultat": "Refus", "tentatives": 6, "date": "2026-12-17", "observations": ""}}, "POR-N1-004": {"P": {"resultat": "Refus", "tentatives": 6, "date": "2026-12-17", "observations": ""}}, "POR-N1-044": {"P": {"resultat": "Refus", "tentatives": 6, "date": "2026-12-17", "observations": "N'était pas joignable"}}, "POR-N2-024": {"P": {"resultat": "Réalisée", "tentatives": 1, "date": "2026-12-17", "observations": ""}}, "KAB-N2-002": {"P": {"resultat": "Réalisée", "tentatives": 1, "date": "2026-12-17", "observations": ""}}, "TON-N1-017": {"P": {"resultat": "Réalisée", "tentatives": 2, "date": "2026-12-17", "observations": "Il a signalé un problème de connexion"}}, "TON-N1-057": {"P": {"resultat": "Refus", "tentatives": 6, "date": "2026-12-17", "observations": ""}}, "TON-N2-023": {"P": {"resultat": "Refus", "tentatives": 7, "date": "2026-12-17", "observations": ""}}, "HSA-N1-028": {"P": {"resultat": "Injoignable (3 tentatives)", "tentatives": 7, "date": "2026-12-17", "observations": "N'était pas joignable"}}, "HSA-N2-006": {"P": {"resultat": "Refus", "tentatives": 7, "date": "2026-12-17", "observations": ""}}, "GON-N1-020": {"P": {"resultat": "Réalisée", "tentatives": 2, "date": "2026-12-17", "observations": ""}}, "GON-N2-022": {"P": {"resultat": "Refus", "tentatives": 6, "date": "2026-12-17", "observations": ""}}, "IND-N1-035": {"P": {"resultat": "Réalisée", "tentatives": 2, "date": "2026-12-17", "observations": "Sa carte ne passe plus"}}};
+// Récupération ponctuelle (18/12/2026) : l'agent avait déjà appelé ces 20
+// groupes le 17/12 mais sa sauvegarde locale ne s'est jamais faite (compte
+// rendu transmis par la supervision). On ne remplit QUE les champs encore
+// vides, pour ne jamais écraser une saisie réelle faite depuis sur ce téléphone.
+Object.keys(RECOVERY_SEED_20261218).forEach(function(g){
+  if(!state[g]) return;
+  var seed = RECOVERY_SEED_20261218[g];
+  ['P','R1','R2'].forEach(function(k){
+    if(seed[k] && state[g][k] && !state[g][k].resultat){ state[g][k] = seed[k]; }
+  });
+});
 const blocked = checkVersion();
 renderAll();
 if(!blocked) saveState(true);
