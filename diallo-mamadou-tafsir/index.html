@@ -373,6 +373,49 @@ function syncToSheetBestEffort(){
   }catch(e){ /* jamais bloquant */ }
 }
 
+// Restauration distante "au mieux" (29/12/2026) : si CONFIG.sheetSyncUrl est
+// renseigné, l'app interroge en tâche de fond le même Google Apps Script (en
+// GET, ?agentCode=...) pour récupérer les résultats déjà connus de cet agent
+// dans le Google Sheet, et les réintègre dans l'état local -- utile quand
+// l'agent ouvre son lien sur un appareil ou un navigateur qui n'a jamais eu
+// sa mémoire locale (changement de téléphone, nettoyage du navigateur, etc.
+// voir l'historique du projet, questions posées par la supervision sur Kogo
+// Basile le 29/12/2026). Ne remplit QUE les cases encore vides localement :
+// ne peut jamais écraser une saisie locale déjà présente. N'empêche jamais,
+// ne ralentit jamais le chargement de l'app (entièrement asynchrone) et ne
+// signale jamais d'erreur à l'agent si l'appel échoue ou est hors connexion.
+function roleKeyFromLabel(label){
+  if(label === 'Principal') return 'P';
+  if(label === 'Remplaçant 1') return 'R1';
+  if(label === 'Remplaçant 2') return 'R2';
+  return null;
+}
+function restoreFromSheetBestEffort(){
+  try{
+    if(!CONFIG.sheetSyncUrl) return;
+    const sep = CONFIG.sheetSyncUrl.indexOf('?') === -1 ? '?' : '&';
+    const url = CONFIG.sheetSyncUrl + sep + 'agentCode=' + encodeURIComponent(CONFIG.agentCode);
+    fetch(url, {method:'GET'}).then(r=>r.json()).then(data=>{
+      if(!data || !data.ok || !Array.isArray(data.entries)) return;
+      let changed = false;
+      data.entries.forEach(entry=>{
+        const g = entry && entry.groupe;
+        const k = roleKeyFromLabel(entry && entry.role);
+        if(!g || !k || !state[g]) return;
+        const sub = state[g][k];
+        if(sub && !sub.resultat && entry.resultat){
+          sub.resultat = entry.resultat || "";
+          sub.tentatives = entry.tentatives || 0;
+          sub.date = entry.date || "";
+          sub.observations = entry.observations || "";
+          changed = true;
+        }
+      });
+      if(changed){ renderAll(); saveState(true); }
+    }).catch(()=>{});
+  }catch(e){ /* jamais bloquant */ }
+}
+
 let state = {};          // groupe -> {P:{resultat,tentatives,date,observations}, R1:{...}, R2:{...}}
 let activeFilter = "tous";
 let forceOpen = new Set(); // "groupe|key" rouvert manuellement pour correction
@@ -1172,6 +1215,7 @@ document.getElementById('btnBienvenueOk').onclick = dismissWelcome;
 wireTransfertUi();   // charge receivedGroups AVANT initState() pour que leurs clés existent dans state{}
 initState();
 loadState();
+restoreFromSheetBestEffort(); // asynchrone, ne bloque jamais le rendu initial
 const blocked = checkVersion();
 renderAll();
 if(!blocked) saveState(true);
